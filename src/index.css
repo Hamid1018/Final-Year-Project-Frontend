@@ -1,0 +1,865 @@
+/* ============================================
+   Standard Preparation CSS
+   ============================================ */
+.prep-container {
+  font-family: Arial, sans-serif;
+  max-width: 900px;
+  margin: 20px auto;
+  color: #000;
+}
+
+.prep-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #000;
+  background-color: #fff;
+}
+
+.prep-table th,
+.prep-table td {
+  border: 1px solid #000;
+  padding: 12px;
+  text-align: center;
+  vertical-align: middle;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.prep-header {
+  text-align: left !important;
+  font-size: 15px;
+  font-weight: bold;
+  padding: 6px 10px !important;
+}
+
+.col-1 { width: 30%; }
+.col-2 { width: 15%; }
+.col-3 { width: 20%; }
+.col-4 { width: 25%; }
+.col-5 { width: 10%; padding: 0 !important; }
+
+.bold-text {
+  font-weight: bold;
+}
+
+.icon {
+  font-size: 28px;
+  font-weight: bold;
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.flask-icon {
+  font-size: 24px;
+  letter-spacing: -4px;
+}
+
+.step-completed-cell {
+  height: 100%;
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 5px;
+}
+
+.vertical-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+.prep-footer {
+  padding: 15px !important;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ============================================
+   Nicotine Form CSS
+   ============================================ */
+.nicotine-container {
+  font-family: Arial, sans-serif;
+  max-width: 900px;
+  margin: 20px auto;
+  color: #000;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.nicotine-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #000;
+}
+
+.nicotine-table td {
+  border: 1px solid #000;
+  vertical-align: middle;
+}
+
+.std-cell {
+  text-align: center;
+  padding: 10px 5px;
+  width: 32%;
+}
+
+.std-bold {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.ref-label {
+  font-size: 13px;
+  margin: 4px 0;
+}
+
+.ref-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  gap: 5px;
+}
+
+.box-wrapper {
+  display: flex;
+  margin-left: 1px;
+}
+
+.ref-box {
+  width: 18px;
+  height: 22px;
+  border: 1px solid #000;
+  margin-left: -1px;
+}
+
+.date-label-cell {
+  width: 15%;
+  text-align: right;
+  padding: 10px;
+}
+
+.date-label-flex {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.date-grid-cell {
+  width: 38%;
+  padding: 10px;
+}
+
+.date-grid-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.date-grid {
+  display: flex;
+  flex-direction: column;
+  padding-left: 1px;
+  padding-top: 1px;
+}
+
+.date-row {
+  display: flex;
+}
+
+.date-box {
+  width: 22px;
+  height: 28px;
+  border: 1px solid #000;
+  margin-left: -1px;
+  margin-top: -1px;
+}
+
+.signature-cell {
+  width: 15%;
+  text-align: center;
+  padding: 10px;
+}
+
+.sig-text {
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.sig-line {
+  border-bottom: 1px dotted #000;
+  width: 70%;
+  margin: 0 auto;
+}
+
+.validity-row {
+  font-size: 15px;
+  font-weight: 900;
+  padding: 6px 10px;
+  letter-spacing: -0.2px;
+}
+
+/* ============================================
+   Mobile Phase A Report / Lab Reports CSS
+   ============================================ */
+.report-container {
+  width: 900px;
+  margin: 10px auto;
+  background: white;
+  padding: 25px;
+  border: 1px solid #aaa;
+}
+
+.solvent-container {
+  font-family: Arial, sans-serif;
+  max-width: 900px;
+  margin: 20px auto;
+  color: #000;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.form-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #000;
+}
+
+.form-table td {
+  border: 1px solid #000;
+  vertical-align: middle;
+}
+
+.col-ref {
+  padding: 10px;
+  width: 35%;
+}
+
+.label-text {
+  font-size: 13px;
+  font-weight: normal;
+}
+
+.mb-1 {
+  margin-bottom: 5px;
+}
+
+.mt-2 {
+  margin-top: 15px;
+}
+
+.ref-input-group {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  gap: 4px;
+}
+
+.box-group {
+  display: flex;
+}
+
+.ref-box {
+  width: 22px;
+  height: 25px;
+  border: 1px solid #000;
+  margin-right: -1px;
+}
+
+.col-date-labels {
+  padding: 10px;
+  width: 15%;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.col-date-grid {
+  padding: 10px;
+  width: 35%;
+}
+
+.date-grid-wrapper {
+  display: inline-flex;
+  flex-direction: column;
+  border-top: 0px solid #000;
+  border-left: 0px solid #000;
+}
+
+.date-row {
+  display: flex;
+}
+
+.date-box {
+  width: 22px;
+  height: 25px;
+  border-right: 1px solid #000;
+  border-bottom: 1px solid #000;
+}
+
+.col-signature {
+  padding: 10px;
+  width: 15%;
+  text-align: center;
+}
+
+.signature-text {
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.dotted-line {
+  border-bottom: 1px dotted #000;
+  width: 80%;
+  margin: 0 auto;
+}
+
+.validity-row {
+  padding: 8px 10px;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -0.2px;
+}
+
+.volume-row {
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+.mixing-row {
+  padding: 15px 10px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.form-footer {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 30px;
+  font-size: 14px;
+}
+
+.footer-confidential {
+  font-weight: bold;
+}
+
+.footer-page {
+  position: absolute;
+  right: 0;
+}
+
+.form-border {
+  border-top: 1px solid black;
+  border-bottom: 1px solid black;
+}
+
+/* ============================================
+   QC Form / Mobile Phase A CSS
+   ============================================ */
+.qc-container {
+  font-family: Arial, sans-serif;
+  max-width: 800px;
+  margin: 20px;
+  color: #000;
+}
+
+.qc-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.qc-table {
+  border: 2px solid black;
+  display: flex;
+  flex-direction: column;
+}
+
+.qc-top-row {
+  display: flex;
+  min-height: 100px;
+}
+
+.qc-section {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.section-ref {
+  width: 35%;
+  border-right: 2px solid black;
+}
+
+.section-dates {
+  width: 45%;
+  border-right: 2px solid black;
+  flex-direction: row;
+  align-items: center;
+}
+
+.section-sig {
+  width: 20%;
+}
+
+.small-box {
+  width: 20px;
+  height: 25px;
+  border: 1px solid black;
+  margin-left: -1px;
+}
+
+.ref-input-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.box-grid {
+  display: flex;
+}
+
+.bold-text {
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.label-text {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 5px 0;
+}
+
+.date-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: bold;
+  margin-right: 10px;
+  white-space: nowrap;
+}
+
+.grid-row {
+  display: flex;
+}
+
+.dotted-line {
+  border-bottom: 1px dotted black;
+  margin-top: 25px;
+  width: 100%;
+}
+
+.qc-footer {
+  border-top: 2px solid black;
+  padding: 5px;
+  text-align: center;
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+
+.form-page-container {
+  font-family: Arial, sans-serif;
+  max-width: 800px;
+  margin: 10px 20px;
+  padding: 1px;
+  max-height: 500px;
+}
+
+.lab-form-grid {
+  display: grid;
+  grid-template-columns: 2px 1fr 1fr;
+  border: 1px solid #111;
+}
+
+.grid-cell {
+  background-color: #fff;
+  border-bottom: 1px solid #333;
+  box-sizing: border-box;
+}
+
+.row1-volume {
+  grid-column: 2 / -1;
+  padding: 10px;
+  border-left: 1px solid #333;
+}
+
+.step-text-cell {
+  grid-column: span 1;
+  position: relative;
+}
+
+.cell-border-right::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: #333;
+}
+
+.full-width-cell {
+  grid-column: 2 / -1;
+  border-left: 1px solid #333;
+}
+
+.cell-v-center {
+  display: flex;
+  align-items: center;
+  padding: 15px;
+  text-align: left;
+  height: 50px;
+}
+
+.step-text-cell .text-inner {
+  font-size: 14px;
+  line-height: 1.4;
+  color: #111;
+}
+
+.invisible-input {
+  border: none;
+  border-bottom: 1px solid #444;
+  font-family: inherit;
+  font-size: inherit;
+  color: #000;
+  padding: 0;
+  margin: 0;
+}
+
+.invisible-input:focus {
+  outline: none;
+  background-color: #f9f9f9;
+}
+
+.vol-input {
+  width: 60px;
+  margin: 0 5px;
+}
+
+.ph-line-input {
+  width: 80px;
+  margin-left: 5px;
+}
+
+.checkbox-cell {
+  padding: 8px;
+  display: flex;
+  justify-content: center;
+}
+
+.checkbox-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.step-label {
+  font-size: 14px;
+  margin-left: -15px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.form-checkbox {
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.border-bottom-none {
+  border-bottom: none;
+}
+
+/* ============================================
+   Chromatography Report CSS
+   ============================================ */
+.report-container {
+  font-family: Arial, sans-serif;
+  max-width: 900px;
+  margin: 20px auto;
+  color: #000;
+  padding: 10px;
+}
+
+.section {
+  margin-bottom: 25px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.section-content {
+  font-size: 15px;
+  margin-left: 45px;
+  margin-top: 0;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #000;
+  font-size: 14px;
+}
+
+.report-table th,
+.report-table td {
+  border: 1px solid #000;
+  padding: 4px 8px;
+  text-align: center;
+  height: 24px;
+}
+
+.report-table thead th {
+  font-weight: normal;
+}
+
+.conditions-table td {
+  text-align: center;
+}
+
+.w-30 {
+  width: 30%;
+}
+
+.centered-row td {
+  text-align: center;
+}
+
+.conditions-table td:first-child {
+  text-align: center;
+}
+
+.section-title {
+  font-weight: 700;
+}
+
+/* ============================================
+   Checklist Form CSS
+   ============================================ */
+.checklist-container {
+  font-family: Arial, sans-serif;
+  max-width: 850px;
+  margin: 30px auto;
+  color: #000;
+  padding: 20px;
+  background-color: #fff;
+}
+
+.checklist {
+  padding-left: 20px;
+  margin-bottom: 25px;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+.checklist-item {
+  margin-bottom: 18px;
+  padding-left: 5px;
+}
+
+.question-text {
+  margin-right: 8px;
+}
+
+.checkbox-group {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+}
+
+.checkbox-icon {
+  font-size: 18px;
+  line-height: 1;
+  position: relative;
+  top: 1px;
+}
+
+.checkbox-label {
+  font-weight: bold;
+  margin-left: 4px;
+  margin-right: 15px;
+}
+
+.comments-section {
+  border: 1px solid #000;
+  height: 110px;
+  padding: 8px 12px;
+  margin-bottom: 40px;
+  display: flex;
+  flex-direction: column;
+}
+
+.comments-label {
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+
+.comments-textarea {
+  width: 100%;
+  flex-grow: 1;
+  border: none;
+  resize: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.signatures-section {
+  margin-bottom: 50px;
+}
+
+.signature-row {
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 30px;
+}
+
+.bold-label {
+  font-weight: bold;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.dotted-line {
+  border-bottom: 2px dotted #000;
+  margin: 0 10px;
+  position: relative;
+  top: -4px;
+}
+
+.dotted-long {
+  flex: 2;
+}
+
+.dotted-short {
+  flex: 1;
+}
+
+.form-footer {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 30px;
+  font-size: 14px;
+}
+
+.footer-confidential {
+  font-weight: bold;
+}
+
+.footer-page {
+  position: absolute;
+  right: 0;
+}
+
+.mt-4 {
+  margin-top: 16px;
+}
+
+/* ============================================
+   Assay Sample Form CSS
+   ============================================ */
+.assay-container {
+  font-family: Arial, sans-serif;
+  max-width: 900px;
+  margin: 20px auto;
+  color: #000;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.assay-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #000;
+  background-color: #fff;
+}
+
+.assay-table td {
+  border: 1px solid #000;
+  padding: 12px 8px;
+  text-align: center;
+  vertical-align: middle;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.col-type { width: 12%; }
+.col-instruction { width: 38%; }
+.col-solvent { width: 14%; }
+.col-shake { width: 16%; }
+.col-filter { width: 20%; }
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.empty-box {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid #000;
+}
+
+.bold-text {
+  font-weight: bold;
+}
+
+.icon {
+  font-size: 28px;
+  font-weight: bold;
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.warning-icon {
+  margin-top: 0;
+  margin-bottom: 5px;
+}
+
+.warning-icon svg {
+  width: 45px;
+  height: 45px;
+}
+
+.step-completed-row {
+  padding: 8px !important;
+}
+
+.step-completed-row .bold-text {
+  font-size: 15px;
+}
