@@ -196,12 +196,7 @@ export default function AdminLayout() {
           path: "/instrument-integration",
           activePath: [],
         },
-        {
-          label: "Instrument Integration",
-          icon: <TbClipboardCheck />,
-          path: "/instrument-integration",
-          activePath: [],
-        },
+        
         {
           label: "Certificate Upload",
           icon: <IoDocument />,
