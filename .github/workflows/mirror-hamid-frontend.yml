@@ -1,0 +1,24 @@
+name: Mirror Hamid Frontend to Separate Branch
+
+on:
+  schedule:
+    - cron: "0 */4 * * *" # Har 4 ghante baad check karega
+  workflow_dispatch: # Manual run ke liye
+
+permissions:
+  contents: write
+
+jobs:
+  mirror-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout your frontend repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch and mirror Hamid frontend main to upstream-hamid branch
+        run: |
+          git remote add hamid https://x-access-token:${{ secrets.UPSTREAM_TOKEN }}@github.com/Hamid1018/Final-Year-Project-Frontend.git
+          git fetch hamid main
+          git push -f origin hamid/main:refs/heads/upstream-hamid
