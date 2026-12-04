@@ -51,6 +51,7 @@ import EntityModalPage from "./pages/developer/forms/EntityModalPage";
 import { toast } from "react-toastify";
 import ReportBuilder from "./pages/developer/ReportBuilder";
 import OracleApi from "./pages/developer/OracleApi";
+import CapaAssistant from "./pages/developer/CapaAssistant";
 function App() {
   useEffect(() => {
     if (localStorage.getItem("sessionExpired") === "true") {
@@ -63,6 +64,7 @@ function App() {
       <Route path="/" element={<Login />} />
       <Route element={<AdminLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/capa-assistant" element={<CapaAssistant />} />
         <Route path="/manage-samples" element={<ManageSamples />} />
         <Route path="/manage-samples/edit/:id" element={<EditManageSample />} />
         <Route path="/sample-details/:id" element={<SampleDetails />} />

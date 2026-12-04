@@ -245,6 +245,14 @@ export default function AdminLayout() {
           path: "/reports",
           activePath: [],
         },
+
+        {
+          label: "CAPA Assistant",
+          icon: <FaClipboardList />,
+          path: "/capa-assistant",
+          activePath: [],
+        },
+        
         {
           label: "Lab Operations",
           icon: <FaBoxes />,
