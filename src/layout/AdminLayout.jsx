@@ -196,8 +196,7 @@ export default function AdminLayout() {
           path: "/instrument-integration",
           activePath: [],
         },
-<<<<<<< HEAD
-=======
+
         
         {
           label: "Certificate Upload",
@@ -205,7 +204,7 @@ export default function AdminLayout() {
           path: "/ai/certificates/upload",
           activePath: ["/ai/certificates"],
         },
->>>>>>> origin/upstream-hamid
+
         {
           label: "Sample Log",
           icon: <IoDocument />,

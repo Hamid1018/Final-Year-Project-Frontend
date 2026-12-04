@@ -1,25 +1,37 @@
-
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   fetchCertificateDocuments,
   uploadCertificateDocument,
 } from "../api/certificateUploadApi";
+import CertificateReviewPanel from "./CertificateReviewPanel";
 import "./CertificateUploadPage.css";
 
-const ALLOWED_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".tiff"];
+const API_BASE =
+  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+
+const ALLOWED_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff"];
+const ALLOWED_MIME_TYPES = new Set([
+  "application/pdf",
+  "image/png",
+  "image/jpeg",
+  "image/tiff",
+  "",
+]);
 const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
 
 const PRIMARY_DOC_TYPES = [
   {
     value: "calibration_certificate",
     title: "Calibration Certificate",
-    subtitle: "ISO/IEC 17025 Clause 6.4 external/internal equipment calibration certificates",
+    subtitle:
+      "ISO/IEC 17025 Clause 6.4 external/internal equipment calibration certificates",
     badge: "Equipment & Metrology",
   },
   {
     value: "supplier_certificate_of_analysis",
     title: "Supplier Certificate of Analysis (CoA)",
-    subtitle: "ISO/IEC 17025 Clause 6.6 reagent, reference standard, and batch CoAs",
+    subtitle:
+      "ISO/IEC 17025 Clause 6.6 reagent, reference standard, and batch CoAs",
     badge: "Incoming Materials",
   },
 ];
@@ -39,6 +51,14 @@ const STATUS_LABELS = {
   failed: { label: "OCR Failed", tone: "danger" },
 };
 
+function getAuthHeaders() {
+  const token =
+    localStorage.getItem("access_token") ||
+    localStorage.getItem("token") ||
+    "";
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 function formatBytes(bytes) {
   if (!bytes) return "0 B";
   const k = 1024;
@@ -47,13 +67,24 @@ function formatBytes(bytes) {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
 }
 
+async function computeFileSha256(file) {
+  if (!file || !window.crypto?.subtle) return "";
+  const buffer = await file.arrayBuffer();
+  const hashBuffer = await window.crypto.subtle.digest("SHA-256", buffer);
+  return Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 export default function CertificateUploadPage() {
   const fileInputRef = useRef(null);
+  const reviewPanelRef = useRef(null);
 
   const [documentType, setDocumentType] = useState("calibration_certificate");
   const [instrumentId, setInstrumentId] = useState("");
   const [inspectionId, setInspectionId] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
+  const [clientSha256, setClientSha256] = useState("");
   const [previewUrl, setPreviewUrl] = useState("");
   const [isDragging, setIsDragging] = useState(false);
 
@@ -88,30 +119,82 @@ export default function CertificateUploadPage() {
     }
   }
 
-  function validateAndSelectFile(file) {
+  async function handleInspectCertificate(doc) {
+    if (!doc?.id) return;
+    setErrorMessage("");
+    setActiveResult(doc);
+
+    try {
+      setTimeout(() => {
+        reviewPanelRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }, 80);
+    } catch {
+      // Ignore scroll errors
+    }
+
+    try {
+      const res = await fetch(
+        `${API_BASE}/api/ai/ocr/certificates/${doc.id}/`,
+        {
+          headers: getAuthHeaders(),
+        }
+      );
+      if (res.ok) {
+        const freshDoc = await res.json();
+        setActiveResult(freshDoc);
+      }
+    } catch {
+      // Keep existing row object if detail fetch fails
+    }
+  }
+
+  async function validateAndSelectFile(file) {
     setErrorMessage("");
     setSuccessMessage("");
+    setClientSha256("");
     if (!file) return;
 
-    const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
-    if (!ALLOWED_EXTENSIONS.includes(ext)) {
+    const dotIndex = file.name.lastIndexOf(".");
+    const ext = dotIndex >= 0 ? file.name.slice(dotIndex).toLowerCase() : "";
+
+    if (!ext || !ALLOWED_EXTENSIONS.includes(ext)) {
       setErrorMessage(
-        `Unsupported file format '${ext}'. Allowed formats: ${ALLOWED_EXTENSIONS.join(", ")}.`
+        `Unsupported file format '${ext || "none"}'. Allowed formats: ${ALLOWED_EXTENSIONS.join(", ")}.`
+      );
+      return;
+    }
+
+    if (!ALLOWED_MIME_TYPES.has(file.type)) {
+      setErrorMessage(
+        `Invalid file MIME type '${file.type}' for '${file.name}'.`
+      );
+      return;
+    }
+
+    if (file.size <= 0) {
+      setErrorMessage(
+        "Selected file is empty (0 bytes). Please choose a valid document."
       );
       return;
     }
 
     if (file.size > MAX_FILE_SIZE_BYTES) {
       setErrorMessage(
-        `File size (${formatBytes(file.size)}) exceeds the 15 MB limit.`
+        `File size (${formatBytes(file.size)}) exceeds the ${formatBytes(MAX_FILE_SIZE_BYTES)} limit.`
       );
       return;
     }
 
+    const digest = await computeFileSha256(file);
+    setClientSha256(digest);
+
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setSelectedFile(file);
 
-    if (file.type.startsWith("image/") && ext !== ".tiff") {
+    if (file.type.startsWith("image/") && ![".tif", ".tiff"].includes(ext)) {
       setPreviewUrl(URL.createObjectURL(file));
     } else {
       setPreviewUrl("");
@@ -125,17 +208,29 @@ export default function CertificateUploadPage() {
     validateAndSelectFile(droppedFile);
   }
 
+  function handleDropzoneKeyDown(e) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      fileInputRef.current?.click();
+    }
+  }
+
   function clearSelectedFile() {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setSelectedFile(null);
+    setClientSha256("");
     setPreviewUrl("");
+    setErrorMessage("");
+    setSuccessMessage("");
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
     if (!selectedFile) {
-      setErrorMessage("Please select or drop a certificate file before uploading.");
+      setErrorMessage(
+        "Please select or drop a certificate file before uploading."
+      );
       return;
     }
 
@@ -155,6 +250,7 @@ export default function CertificateUploadPage() {
             documentType === "supplier_certificate_of_analysis"
               ? inspectionId
               : "",
+          clientSha256,
         },
         (pct) => setUploadProgress(pct)
       );
@@ -175,9 +271,11 @@ export default function CertificateUploadPage() {
   }
 
   const draft = activeResult?.ocr_draft;
-  const extractedEntries = draft?.extracted_fields
-    ? Object.entries(draft.extracted_fields)
-    : [];
+  const extractedEntries = useMemo(
+    () =>
+      draft?.extracted_fields ? Object.entries(draft.extracted_fields) : [],
+    [draft?.extracted_fields]
+  );
 
   return (
     <div className="cert-upload-page">
@@ -198,7 +296,7 @@ export default function CertificateUploadPage() {
         <section className="cert-card">
           <h2>1. Select Certificate Category &amp; File</h2>
 
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
             <div className="doc-type-cards">
               {PRIMARY_DOC_TYPES.map((item) => {
                 const selected = documentType === item.value;
@@ -218,7 +316,9 @@ export default function CertificateUploadPage() {
             </div>
 
             <div className="secondary-type-row">
-              <label htmlFor="other-doc-type">Other Laboratory Document Type:</label>
+              <label htmlFor="other-doc-type">
+                Other Laboratory Document Type:
+              </label>
               <select
                 id="other-doc-type"
                 value={
@@ -230,7 +330,9 @@ export default function CertificateUploadPage() {
                   if (e.target.value) setDocumentType(e.target.value);
                 }}
               >
-                <option value="">-- Select if not Calibration / Supplier CoA --</option>
+                <option value="">
+                  -- Select if not Calibration / Supplier CoA --
+                </option>
                 {SECONDARY_DOC_TYPES.map((doc) => (
                   <option key={doc.value} value={doc.value}>
                     {doc.label}
@@ -239,7 +341,6 @@ export default function CertificateUploadPage() {
               </select>
             </div>
 
-            {/* Contextual LIMS Record Link */}
             {documentType === "calibration_certificate" && (
               <div className="lims-link-field">
                 <label htmlFor="instrument-id">
@@ -272,11 +373,14 @@ export default function CertificateUploadPage() {
               </div>
             )}
 
-            {/* Drag-and-Drop Zone */}
             <div
+              role="button"
+              tabIndex={0}
+              aria-label="Upload certificate file by clicking or dragging and dropping"
               className={`dropzone ${isDragging ? "dragging" : ""} ${
                 selectedFile ? "has-file" : ""
               }`}
+              onKeyDown={handleDropzoneKeyDown}
               onDragOver={(e) => {
                 e.preventDefault();
                 setIsDragging(true);
@@ -288,7 +392,7 @@ export default function CertificateUploadPage() {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".pdf,.png,.jpg,.jpeg,.tiff"
+                accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff"
                 hidden
                 onChange={(e) => validateAndSelectFile(e.target.files?.[0])}
               />
@@ -297,9 +401,12 @@ export default function CertificateUploadPage() {
                 <div className="dropzone-placeholder">
                   <div className="upload-icon">&#8682;</div>
                   <p>
-                    <strong>Click to browse</strong> or drag &amp; drop certificate here
+                    <strong>Click to browse</strong> or drag &amp; drop
+                    certificate here
                   </p>
-                  <span>Supported: PDF, PNG, JPG, JPEG, TIFF (Max 15 MB)</span>
+                  <span>
+                    Supported: PDF, PNG, JPG, JPEG, TIF, TIFF (Max 15 MB)
+                  </span>
                 </div>
               ) : (
                 <div
@@ -320,6 +427,11 @@ export default function CertificateUploadPage() {
                   <div className="file-meta">
                     <strong>{selectedFile.name}</strong>
                     <span>{formatBytes(selectedFile.size)}</span>
+                    {clientSha256 && (
+                      <small className="checksum-text" title={clientSha256}>
+                        SHA-256: {clientSha256.slice(0, 16)}...
+                      </small>
+                    )}
                   </div>
                   <button
                     type="button"
@@ -349,7 +461,9 @@ export default function CertificateUploadPage() {
               </div>
             )}
 
-            {errorMessage && <div className="alert alert-danger">{errorMessage}</div>}
+            {errorMessage && (
+              <div className="alert alert-danger">{errorMessage}</div>
+            )}
             {successMessage && (
               <div className="alert alert-success">{successMessage}</div>
             )}
@@ -359,7 +473,9 @@ export default function CertificateUploadPage() {
               className="btn-primary-upload"
               disabled={uploading || !selectedFile}
             >
-              {uploading ? "Processing Document..." : "Upload & Run OCR Extraction"}
+              {uploading
+                ? "Processing Document..."
+                : "Upload & Run OCR Extraction"}
             </button>
           </form>
         </section>
@@ -381,8 +497,11 @@ export default function CertificateUploadPage() {
               <div className="result-meta-bar">
                 <div>
                   <strong>{activeResult.original_filename}</strong>
-                  <small className="checksum-text">
-                    SHA-256: {activeResult.sha256_checksum?.slice(0, 16)}...
+                  <small
+                    className="checksum-text"
+                    title={activeResult.sha256_checksum}
+                  >
+                    SHA-256: {activeResult.sha256_checksum || "—"}
                   </small>
                 </div>
                 <span className="confidence-pill">
@@ -445,6 +564,22 @@ export default function CertificateUploadPage() {
         </section>
       </div>
 
+      {/* Side-by-Side Document Review & Field Editing Panel */}
+      {activeResult && (
+        <div ref={reviewPanelRef}>
+          <CertificateReviewPanel
+            documentItem={activeResult}
+            onDocumentUpdated={(updatedDoc) => {
+              setActiveResult(updatedDoc);
+              setDocuments((prev) =>
+                prev.map((item) => (item.id === updatedDoc.id ? updatedDoc : item))
+              );
+            }}
+            onClose={() => setActiveResult(null)}
+          />
+        </div>
+      )}
+
       {/* Bottom Section: Recent Uploaded Certificates */}
       <section className="cert-card history-section">
         <div className="history-header">
@@ -484,9 +619,11 @@ export default function CertificateUploadPage() {
                     <tr key={doc.id}>
                       <td>
                         <strong>{doc.original_filename}</strong>
-                        <div className="sub-id">{doc.id.slice(0, 8)}...</div>
+                        <div className="sub-id">
+                          {String(doc.id || "").slice(0, 8)}...
+                        </div>
                       </td>
-                      <td>{doc.document_type.replace(/_/g, " ")}</td>
+                      <td>{String(doc.document_type || "").replace(/_/g, " ")}</td>
                       <td>
                         <span className={`status-pill tone-${st.tone}`}>
                           {st.label}
@@ -494,7 +631,7 @@ export default function CertificateUploadPage() {
                       </td>
                       <td>
                         {doc.ocr_draft
-                          ? `${Math.round(doc.ocr_draft.overall_confidence * 100)}%`
+                          ? `${Math.round((doc.ocr_draft.overall_confidence || 0) * 100)}%`
                           : "—"}
                       </td>
                       <td>{doc.created_at}</td>
@@ -502,7 +639,7 @@ export default function CertificateUploadPage() {
                         <button
                           type="button"
                           className="btn-inspect"
-                          onClick={() => setActiveResult(doc)}
+                          onClick={() => handleInspectCertificate(doc)}
                         >
                           Inspect OCR
                         </button>

@@ -43,18 +43,11 @@ const menuModuleMap = {
   "/reports": "app_dynamicformentry",
   "/report-builder": "app_dynamicformentry",
   "/inspections": "incoming_material_sample_inspection",
-  "/instrument-integration": null,
-<<<<<<< HEAD
-  "/help-center": null,
-  "/account-settings": null,
-=======
+"/instrument-integration": null,
   "/ai/certificates/upload": null,
   "/help-center": null,
   "/account-settings": null,
-  
->>>>>>> origin/upstream-hamid
 };
-
 // Setup sub-modules to check for permission
 const setupModules = [
   "app_analysis",

@@ -4,6 +4,11 @@ import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(),tailwindcss(),],
-  optimizeDeps: { include: ['grapesjs', 'grapesjs-blocks-basic', 'gjsPresetWebpage', 'grapesjsPluginToolbox'] },
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    dedupe: ['react', 'react-dom'],
+  },
+  optimizeDeps: {
+    include: ['grapesjs', 'grapesjs-blocks-basic'],
+  },
 })
