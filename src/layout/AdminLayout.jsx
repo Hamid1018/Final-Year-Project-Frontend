@@ -196,6 +196,13 @@ export default function AdminLayout() {
           path: "/instrument-integration",
           activePath: [],
         },
+        
+        {
+          label: "Certificate Upload",
+          icon: <IoDocument />,
+          path: "/ai/certificates/upload",
+          activePath: ["/ai/certificates"],
+        },
         {
           label: "Sample Log",
           icon: <IoDocument />,
