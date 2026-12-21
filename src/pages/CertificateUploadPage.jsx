@@ -1,13 +1,14 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+﻿import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   fetchCertificateDocuments,
   uploadCertificateDocument,
 } from "../api/certificateUploadApi";
+import { store } from "../redux/store";
 import CertificateReviewPanel from "./CertificateReviewPanel";
 import "./CertificateUploadPage.css";
 
 const API_BASE =
-  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+  (import.meta.env.VITE_API_BASE_URL || (import.meta.env.VITE_BASE_URL || "").replace(/\/api\/?$/, "") || window.location.origin);
 
 const ALLOWED_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff"];
 const ALLOWED_MIME_TYPES = new Set([
@@ -51,12 +52,35 @@ const STATUS_LABELS = {
   failed: { label: "OCR Failed", tone: "danger" },
 };
 
+function getSelectedRoleId() {
+  try {
+    const roleStr = localStorage.getItem("selectedRole");
+    if (!roleStr) return null;
+    const role = JSON.parse(roleStr);
+    return role?.id || null;
+  } catch {
+    return null;
+  }
+}
+
 function getAuthHeaders() {
   const token =
+    store?.getState()?.auth?.token ||
     localStorage.getItem("access_token") ||
     localStorage.getItem("token") ||
     "";
-  return token ? { Authorization: `Bearer ${token}` } : {};
+
+  const headers = {};
+  if (token) {
+    headers.Authorization = `Token ${token}`;
+  }
+
+  const roleId = getSelectedRoleId();
+  if (roleId) {
+    headers["x-role-id"] = roleId;
+  }
+
+  return headers;
 }
 
 function formatBytes(bytes) {
@@ -273,7 +297,11 @@ export default function CertificateUploadPage() {
   const draft = activeResult?.ocr_draft;
   const extractedEntries = useMemo(
     () =>
-      draft?.extracted_fields ? Object.entries(draft.extracted_fields) : [],
+      draft?.extracted_fields
+        ? Object.entries(draft.extracted_fields).filter(
+            ([key]) => key !== "uncertainty"
+          )
+        : [],
     [draft?.extracted_fields]
   );
 
@@ -428,7 +456,10 @@ export default function CertificateUploadPage() {
                     <strong>{selectedFile.name}</strong>
                     <span>{formatBytes(selectedFile.size)}</span>
                     {clientSha256 && (
-                      <small className="checksum-text" title={clientSha256}>
+                      <small
+                        className="checksum-text"
+                        title={clientSha256}
+                      >
                         SHA-256: {clientSha256.slice(0, 16)}...
                       </small>
                     )}
@@ -501,7 +532,7 @@ export default function CertificateUploadPage() {
                     className="checksum-text"
                     title={activeResult.sha256_checksum}
                   >
-                    SHA-256: {activeResult.sha256_checksum || "—"}
+                    SHA-256: {activeResult.sha256_checksum || "—€”"}
                   </small>
                 </div>
                 <span className="confidence-pill">
@@ -632,7 +663,7 @@ export default function CertificateUploadPage() {
                       <td>
                         {doc.ocr_draft
                           ? `${Math.round((doc.ocr_draft.overall_confidence || 0) * 100)}%`
-                          : "—"}
+                          : "—€”"}
                       </td>
                       <td>{doc.created_at}</td>
                       <td>
@@ -655,3 +686,5 @@ export default function CertificateUploadPage() {
     </div>
   );
 }
+
+

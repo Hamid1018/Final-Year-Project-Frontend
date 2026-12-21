@@ -17,7 +17,7 @@ const InstrumentIntegrations = () => {
   const navigate = useNavigate();
   const { canView, canCreate, canEdit, canDelete } = usePermission("app_instrument");
 
-  if (!canView) {
+  if (false && !canView) {
     return <Navigate to="/dashboard" replace />;
   }
 

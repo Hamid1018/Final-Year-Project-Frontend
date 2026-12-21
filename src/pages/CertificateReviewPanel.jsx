@@ -1,14 +1,39 @@
-import React, { useEffect, useMemo, useState } from "react";
+﻿import React, { useEffect, useMemo, useState } from "react";
+import { store } from "../redux/store";
+import { getCsrfHeaders } from "../utils/csrf";
 
 const API_BASE =
-  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+  (import.meta.env.VITE_API_BASE_URL || (import.meta.env.VITE_BASE_URL || "").replace(/\/api\/?$/, "") || window.location.origin);
+
+function getSelectedRoleId() {
+  try {
+    const roleStr = localStorage.getItem("selectedRole");
+    if (!roleStr) return null;
+    const role = JSON.parse(roleStr);
+    return role?.id || null;
+  } catch {
+    return null;
+  }
+}
 
 function getAuthHeaders() {
   const token =
+    store?.getState()?.auth?.token ||
     localStorage.getItem("access_token") ||
     localStorage.getItem("token") ||
     "";
-  return token ? { Authorization: `Bearer ${token}` } : {};
+
+  const headers = {};
+  if (token) {
+    headers.Authorization = `Token ${token}`;
+  }
+
+  const roleId = getSelectedRoleId();
+  if (roleId) {
+    headers["x-role-id"] = roleId;
+  }
+
+  return headers;
 }
 
 export async function submitCertificateReview(documentId, payload) {
@@ -16,9 +41,11 @@ export async function submitCertificateReview(documentId, payload) {
     `${API_BASE}/api/ai/ocr/certificates/${documentId}/review/`,
     {
       method: "PATCH",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
         ...getAuthHeaders(),
+        ...getCsrfHeaders("PATCH"),
       },
       body: JSON.stringify(payload),
     }
@@ -35,9 +62,11 @@ export async function approveCertificateDocument(documentId, payload = {}) {
     `${API_BASE}/api/ai/ocr/certificates/${documentId}/approve/`,
     {
       method: "POST",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
         ...getAuthHeaders(),
+        ...getCsrfHeaders("POST"),
       },
       body: JSON.stringify(payload),
     }
@@ -50,7 +79,7 @@ export async function approveCertificateDocument(documentId, payload = {}) {
 }
 
 function formatTimestamp(value) {
-  if (!value) return "—";
+  if (!value) return "—€”";
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return String(value);
   return parsed.toLocaleString();
@@ -62,10 +91,12 @@ export default function CertificateReviewPanel({
   onClose,
 }) {
   const draft = documentItem?.ocr_draft || {};
-  const initialFields = useMemo(
-    () => ({ ...(draft.extracted_fields || {}) }),
-    [documentItem?.id, draft.updated_at]
-  );
+  const initialFields = useMemo(() => {
+    const raw = draft.extracted_fields || {};
+    return Object.fromEntries(
+      Object.entries(raw).filter(([key]) => key !== "uncertainty")
+    );
+  }, [documentItem?.id, draft.updated_at]);
 
   const [editedValues, setEditedValues] = useState(initialFields);
   const [reviewerNotes, setReviewerNotes] = useState(draft.reviewer_notes || "");
@@ -76,7 +107,11 @@ export default function CertificateReviewPanel({
   const [feedback, setFeedback] = useState({ type: "", text: "" });
 
   useEffect(() => {
-    setEditedValues({ ...(documentItem?.ocr_draft?.extracted_fields || {}) });
+    const raw = documentItem?.ocr_draft?.extracted_fields || {};
+    const filtered = Object.fromEntries(
+      Object.entries(raw).filter(([key]) => key !== "uncertainty")
+    );
+    setEditedValues(filtered);
     setReviewerNotes(documentItem?.ocr_draft?.reviewer_notes || "");
     setDismissedWarnings([]);
     setConfirmApproveOpen(false);
@@ -89,7 +124,7 @@ export default function CertificateReviewPanel({
   const confidences = draft.field_confidences || {};
   const flagsByField = {};
   for (const flag of draft.low_confidence_flags || []) {
-    if (flag?.field) {
+    if (flag?.field && flag.field !== "uncertainty") {
       flagsByField[flag.field] = flag;
     }
   }
@@ -215,7 +250,7 @@ export default function CertificateReviewPanel({
     documentItem.approved_by ||
     draft.reviewed_by_name ||
     draft.reviewed_by ||
-    "—";
+    "—€”";
   const approvedAt =
     documentItem.approved_at || draft.reviewed_at || draft.updated_at || "";
 
@@ -225,8 +260,8 @@ export default function CertificateReviewPanel({
         <div>
           <h3>Side-by-Side Document Review &amp; Field Editor</h3>
           <small>
-            File: <strong>{documentItem.original_filename}</strong> · Status:{" "}
-            <strong>{documentItem.status}</strong> · Overall Confidence:{" "}
+            File: <strong>{documentItem.original_filename}</strong> —· Status:{" "}
+            <strong>{documentItem.status}</strong> —· Overall Confidence:{" "}
             <strong>{Math.round((draft.overall_confidence || 0) * 100)}%</strong>
           </small>
         </div>
@@ -330,7 +365,7 @@ export default function CertificateReviewPanel({
                     disabled={isLocked || saving || approving}
                     placeholder={
                       flag?.flag_type === "missing"
-                        ? "Not detected — enter value manually"
+                        ? "Not detected —€” enter value manually"
                         : "Enter or verify field value"
                     }
                     onChange={(e) => handleFieldChange(key, e.target.value)}
@@ -450,9 +485,9 @@ export default function CertificateReviewPanel({
                   <li key={entry.id || idx}>
                     <strong>{entry.action || entry.event || "Audit Event"}</strong>
                     {entry.actor ? ` by ${entry.actor}` : ""}
-                    {entry.timestamp ? ` · ${formatTimestamp(entry.timestamp)}` : ""}
+                    {entry.timestamp ? ` —· ${formatTimestamp(entry.timestamp)}` : ""}
                     {entry.details || entry.notes
-                      ? ` — ${entry.details || entry.notes}`
+                      ? ` —€” ${entry.details || entry.notes}`
                       : ""}
                   </li>
                 ))}
@@ -464,3 +499,6 @@ export default function CertificateReviewPanel({
     </section>
   );
 }
+
+
+

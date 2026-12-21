@@ -41,6 +41,7 @@
 }
 
 .cert-card {
+  min-width: 0;
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
@@ -62,7 +63,17 @@
   margin-bottom: 16px;
 }
 
+@media (max-width: 640px) {
+  .doc-type-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
 .doc-type-card {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
   text-align: left;
   padding: 14px;
   border: 1px solid #d1d5db;
@@ -77,6 +88,15 @@
 .doc-type-card.selected {
   border-color: #2563eb;
   background: #eff6ff;
+}
+
+.doc-type-card strong,
+.doc-type-card small {
+  min-width: 0;
+  max-width: 100%;
+  display: block;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .doc-type-badge {
@@ -122,18 +142,43 @@
   justify-content: space-between;
   gap: 12px;
   text-align: left;
+  min-width: 0;
+}
+
+.file-thumb,
+.pdf-thumb {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e2e8f0;
+  font-weight: 700;
+  font-size: 12px;
 }
 
 .file-meta {
+  min-width: 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.file-meta strong,
+.file-meta span {
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .checksum-text {
   display: block;
   color: #64748b;
   font-size: 12px;
+  overflow-wrap: anywhere;
   word-break: break-all;
   margin-top: 2px;
 }
@@ -144,9 +189,22 @@
   align-items: flex-start;
   gap: 12px;
   margin-bottom: 14px;
+  min-width: 0;
+}
+
+.result-meta-bar > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.result-meta-bar strong {
+  display: block;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .confidence-pill {
+  flex-shrink: 0;
   background: #ecfdf5;
   color: #047857;
   padding: 6px 12px;
@@ -195,6 +253,11 @@
   border-bottom: 1px solid #e5e7eb;
   text-align: left;
   vertical-align: middle;
+}
+
+.fields-table td {
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .low-conf-row {
@@ -417,6 +480,7 @@
 }
 
 .btn-remove-file {
+  flex-shrink: 0;
   background: #fee2e2;
   color: #991b1b;
 }

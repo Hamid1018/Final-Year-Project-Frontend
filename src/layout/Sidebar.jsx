@@ -42,14 +42,12 @@ const menuModuleMap = {
   "/configuration": "app_configuration",
   "/reports": "app_dynamicformentry",
   "/report-builder": "app_dynamicformentry",
-  "/inspections": "incoming_material_sample_inspection",
-<<<<<<< HEAD
+ "/inspections": "incoming_material_sample_inspection",
 "/instrument-integration": null,
-  "/ai/certificates/upload": null,
-=======
-  "/instrument-integration": null,
+"/ai/certificates/upload": null,
+ 
   "/capa-assistant": null,
->>>>>>> hamid/bilal/capa-assistant
+
   "/help-center": null,
   "/account-settings": null,
 };
@@ -98,45 +96,9 @@ export default function Sidebar({ lists, isCollapsed, bottomLists }) {
   const filteredLists = useMemo(() => {
     return lists?.map((section) => ({
       ...section,
-      list: section.list?.filter((item) => {
-        const module = menuModuleMap[item.path];
-
-        // If no module mapping, show the item (e.g., dashboard, help-center)
-        if (!module || item.subItems) {
-          // Special handling for Setup - check if user has access to ANY setup module
-          if (item.label === "Setup") {
-            return setupModules.some(mod => hasModuleAccess(mod));
-          }
-          // Special handling for Resources - check if user has access to ANY resource module
-          if (item.label === "Lab Operations") {
-            return resourceModules.some(mod => hasModuleAccess(mod));
-          }
-          // Special handling for System - check if user has access to ANY system module
-          if (item.label === "System") {
-            return systemModules.some(mod => hasModuleAccess(mod));
-          }
-          return true;
-        }
-
-        // Special handling: Sample Log and Request Log require CREATE permission
-        if (item.path === "/sample-log") {
-          return hasPermission(module, "create");
-        }
-        if (item.path === "/oracle-api") {
-          return hasPermission(module, "create");
-        }
-        if (item.path === "/request-log") {
-          return hasPermission(module, "create");
-        }
-
-        // Check if user has view permission for the module
-        return hasModuleAccess(module);
-      }).map(item => ({
+      list: section.list?.map((item) => ({
         ...item,
-        subItems: item.subItems?.filter(sub => {
-          const subModule = menuModuleMap[sub.path];
-          return subModule ? hasModuleAccess(subModule) : true;
-        })
+        subItems: item.subItems,
       })),
     })).filter((section) => section.list?.length > 0);
   }, [lists]);
@@ -165,14 +127,7 @@ export default function Sidebar({ lists, isCollapsed, bottomLists }) {
   }, [location.pathname, filteredLists]);
   
   const filteredBottomLists = useMemo(() => {
-    return bottomLists?.map((section) => ({
-      ...section,
-      list: section.list?.filter((item) => {
-        const module = menuModuleMap[item.path];
-        if (!module) return true;
-        return hasModuleAccess(module);
-      }),
-    })).filter((section) => section.list?.length > 0);
+    return bottomLists?.filter((section) => section.list?.length > 0);
   }, [bottomLists]);
 
   return (

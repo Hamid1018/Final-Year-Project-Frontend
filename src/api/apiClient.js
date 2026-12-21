@@ -1,10 +1,12 @@
-import { create } from "apisauce";
+﻿import { create } from "apisauce";
 import { store } from "../redux/store";
 import { logout } from "../redux/authSlice";
+import { getCookie } from "../utils/csrf";
 
 const baseURL = import.meta.env.VITE_BASE_URL;
 const apiClient = create({
   baseURL: baseURL,
+  withCredentials: true,
 });
 
 /**
@@ -24,14 +26,24 @@ const getSelectedRoleId = () => {
 };
 
 apiClient.addRequestTransform((request) => {
-  const authToken = store?.getState()?.auth?.token;
-  if (!authToken) return;
-  request.headers.authorization = "Token " + authToken;
+  request.headers = request.headers || {};
 
-  // Add selected role ID to headers
+  const method = (request.method || "get").toUpperCase();
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+    const csrfToken = getCookie("csrftoken");
+    if (csrfToken && !request.headers["X-CSRFToken"]) {
+      request.headers["X-CSRFToken"] = csrfToken;
+    }
+  }
+
   const roleId = getSelectedRoleId();
   if (roleId) {
     request.headers["x-role-id"] = roleId;
+  }
+
+  const authToken = store?.getState()?.auth?.token;
+  if (authToken) {
+    request.headers.authorization = "Token " + authToken;
   }
 });
 
@@ -54,8 +66,6 @@ apiClient?.addResponseTransform((response) => {
 function setAuthToken(token) {
   apiClient.setHeader("authorization", `Token ${token}`);
 }
-
-
 
 export { setAuthToken };
 export default apiClient;
