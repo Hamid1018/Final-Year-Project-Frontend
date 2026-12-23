@@ -3,6 +3,7 @@ import { Outlet, useNavigate } from "react-router-dom";
 import { MdDashboard, MdKeyboardArrowLeft } from "react-icons/md";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
+import SopAssistantDrawer from "../components/SopAssistantDrawer";
 import { GrTest } from "react-icons/gr";
 import { TbCloudComputing, TbSearch } from "react-icons/tb";
 import { RiSettings4Fill } from "react-icons/ri";
@@ -21,6 +22,7 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const { isLoggedIn } = useSelector((state) => state.auth);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isSopChatOpen, setIsSopChatOpen] = useState(false);
 
   useEffect(() => {
     if (!isLoggedIn) {
@@ -346,11 +348,19 @@ export default function AdminLayout() {
         <Sidebar lists={lists} isCollapsed={isCollapsed} bottomLists={bottomLists} />
       </div>
       <div className={`w-full pt-3 pr-3 ${isCollapsed ? "md:w-[calc(100%-94px)]" : "md:w-[calc(100%-274px)]"}`}>
-        <Navbar onBarClick={setshowsidebar} />
+        <Navbar
+          onBarClick={setshowsidebar}
+          isSopChatOpen={isSopChatOpen}
+          onToggleSopChat={() => setIsSopChatOpen((prev) => !prev)}
+        />
         <div className="w-full h-[calc(100vh-116px)] overflow-y-auto overflow-x-hidden p-3 mt-3 bg_secondary rounded-2xl">
           <Outlet />
         </div>
       </div>
+      <SopAssistantDrawer
+        open={isSopChatOpen}
+        onClose={() => setIsSopChatOpen(false)}
+      />
     </div>
   );
 }
