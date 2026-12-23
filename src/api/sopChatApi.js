@@ -73,3 +73,22 @@ export async function fetchSopDocumentDetail(documentId) {
   }
   return response.data;
 }
+
+export async function fetchSopIndexStatus() {
+  const response = await apiClient.get(getSopEndpoint("/index/status/"));
+  if (!response.ok) {
+    throw new Error(extractApiError(response, "Failed to load vector index status."));
+  }
+  return response.data;
+}
+
+export async function triggerSopReindex({ force = true, documentCode = "" } = {}) {
+  const response = await apiClient.post(getSopEndpoint("/index/reindex/"), {
+    force,
+    document_code: documentCode,
+  });
+  if (!response.ok) {
+    throw new Error(extractApiError(response, "Failed to reindex SOP documents."));
+  }
+  return response.data;
+}

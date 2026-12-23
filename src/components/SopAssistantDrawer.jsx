@@ -23,8 +23,10 @@ import {
   deleteSopSession,
   fetchIndexedSopDocuments,
   fetchSopDocumentDetail,
+  fetchSopIndexStatus,
   fetchSopSessionDetail,
   fetchSopSessions,
+  triggerSopReindex,
 } from "../api/sopChatApi";
 
 const STARTER_QUESTIONS = [
@@ -241,6 +243,9 @@ export default function SopAssistantDrawer({ open, onClose }) {
 
   const [documents, setDocuments] = useState([]);
   const [loadingDocs, setLoadingDocs] = useState(false);
+  const [indexStatus, setIndexStatus] = useState(null);
+  const [reindexing, setReindexing] = useState(false);
+  const [indexNotice, setIndexNotice] = useState("");
 
   const [activeDocument, setActiveDocument] = useState(null);
   const [highlightedChunkIndex, setHighlightedChunkIndex] = useState(null);
@@ -288,14 +293,37 @@ export default function SopAssistantDrawer({ open, onClose }) {
     setLoadingDocs(true);
     setError("");
     try {
-      const list = await fetchIndexedSopDocuments();
+      const [list, stats] = await Promise.all([
+        fetchIndexedSopDocuments(),
+        fetchSopIndexStatus().catch(() => null),
+      ]);
       setDocuments(list);
+      setIndexStatus(stats);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoadingDocs(false);
     }
   }, []);
+
+  const handleBulkReindex = async () => {
+    setReindexing(true);
+    setError("");
+    setIndexNotice("");
+    try {
+      const res = await triggerSopReindex({ force: true });
+      setIndexStatus(res.stats ? { ...res.stats, embedding_backend: res.embedding_backend, can_manage_index: true } : indexStatus);
+      const list = await fetchIndexedSopDocuments();
+      setDocuments(list);
+      setIndexNotice(
+        `Reindexed ${res.indexed_documents} effective SOP(s) (${res.total_active_vectors} vectors) and excluded ${res.excluded_documents}.`
+      );
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setReindexing(false);
+    }
+  };
 
   const handleOpenHistory = () => {
     setViewMode("history");
@@ -763,10 +791,39 @@ export default function SopAssistantDrawer({ open, onClose }) {
                 <span className="text-xs text-gray-500">{documents.length} effective SOP(s)</span>
               </div>
 
-              <div className="rounded-lg border border-[#DCE6FA] bg-[#F5F8FE] px-3 py-2 text-[11px] text-[#3056A3]">
-                Only <strong>effective</strong> (approved) SOP versions are indexed and cited.
-                Draft, superseded, and withdrawn versions are excluded.
+              <div className="rounded-lg border border-[#DCE6FA] bg-[#F5F8FE] px-3 py-2 text-[11px] text-[#3056A3] space-y-1.5">
+                <p>
+                  Only <strong>effective</strong> (approved) SOP versions are indexed in the
+                  vector store. Draft, superseded, and withdrawn versions are excluded.
+                </p>
+                {indexStatus && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE6FA] pt-1.5 text-[10.5px]">
+                    <span>
+                      <strong>{indexStatus.active_vector_count}</strong> vectors ·{" "}
+                      <strong>{indexStatus.excluded_count}</strong> excluded ·{" "}
+                      <code className="rounded bg-white px-1 py-0.5 text-[10px]">
+                        {indexStatus.embedding_backend?.model_name || "vector-index"}
+                      </code>
+                    </span>
+                    {indexStatus.can_manage_index && (
+                      <button
+                        type="button"
+                        onClick={handleBulkReindex}
+                        disabled={reindexing}
+                        className="rounded border border-[#4370C5] bg-white px-2 py-0.5 font-semibold text-[#4370C5] hover:bg-[#EAF0FC] disabled:opacity-60"
+                      >
+                        {reindexing ? "Reindexing..." : "Reindex All"}
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
+
+              {indexNotice && (
+                <div className="rounded-lg border border-[#CFE0AE] bg-[#EFF4E2] px-3 py-1.5 text-[11px] text-[#415916]">
+                  {indexNotice}
+                </div>
+              )}
 
               {loadingDocs ? (
                 <div className="flex items-center justify-center py-10 text-xs text-gray-500 gap-2">
@@ -806,6 +863,7 @@ export default function SopAssistantDrawer({ open, onClose }) {
                       <p className="mt-1 text-[11px] text-gray-500">
                         {doc.category || "General"} · Effective {formatShortDate(doc.effective_date)} ·{" "}
                         {doc.chunk_count} section(s)
+                        {typeof doc.vector_count === "number" ? ` · ${doc.vector_count} vector(s)` : ""}
                       </p>
                     </button>
                   ))}
