@@ -642,16 +642,26 @@ export default function SopAssistantDrawer({ open, onClose }) {
                     }
 
                     const citations = Array.isArray(msg.citations) ? msg.citations : [];
+                    const clarificationOptions = Array.isArray(msg.clarification_options)
+                      ? msg.clarification_options
+                      : [];
+                    const isNoEvidence = msg.generation_mode === "no_evidence";
+                    const isClarification = msg.generation_mode === "clarification" || msg.needs_clarification;
                     const modeBadge =
                       msg.generation_mode === "llm"
                         ? {
                             label: msg.model_used ? `AI · ${msg.model_used}` : "AI Generated",
                             cls: "bg-[#EAF0FC] text-[#3056A3]",
                           }
-                        : msg.generation_mode === "no_evidence"
+                        : isNoEvidence
                         ? {
-                            label: "No Matching SOP",
+                            label: "Insufficient SOP Evidence",
                             cls: "bg-[#FEFCE6] text-[#8C6500] border border-[#F5E0A0]",
+                          }
+                        : isClarification
+                        ? {
+                            label: "Clarification Needed",
+                            cls: "bg-[#EEF4FF] text-[#284E9E] border border-[#C7DAFA]",
                           }
                         : {
                             label: "Grounded Extract",
@@ -671,6 +681,25 @@ export default function SopAssistantDrawer({ open, onClose }) {
                             </span>
                           </div>
 
+                          {isNoEvidence && (
+                            <div className="flex items-start gap-2 rounded-lg border border-[#F5E0A0] bg-[#FEFCE6] px-2.5 py-2 text-[11px] text-[#7A5900]">
+                              <LuTriangleAlert className="mt-0.5 shrink-0 text-xs" />
+                              <span>
+                                No matching approved SOP evidence was found, so no instructions were
+                                generated.
+                              </span>
+                            </div>
+                          )}
+
+                          {isClarification && (
+                            <div className="flex items-start gap-2 rounded-lg border border-[#C7DAFA] bg-[#F4F8FF] px-2.5 py-2 text-[11px] text-[#284E9E]">
+                              <LuInfo className="mt-0.5 shrink-0 text-xs" />
+                              <span>
+                                Please clarify which SOP procedure or section you need before acting.
+                              </span>
+                            </div>
+                          )}
+
                           {msg.llm_notice && (
                             <div className="flex items-start gap-1.5 rounded-lg border border-[#F5E0A0] bg-[#FEFCE6] px-2.5 py-1.5 text-[11px] text-[#7A5900]">
                               <LuInfo className="mt-0.5 shrink-0 text-xs" />
@@ -684,6 +713,49 @@ export default function SopAssistantDrawer({ open, onClose }) {
                             citations={citations}
                             onCitationClick={handleInlineCitationClick}
                           />
+
+                          {isClarification && clarificationOptions.length > 0 && (
+                            <div className="space-y-1.5 pt-1">
+                              <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+                                Select a Specific Procedure
+                              </p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {clarificationOptions.map((opt, idx) => (
+                                  <button
+                                    key={`${msg.id}-opt-${idx}`}
+                                    type="button"
+                                    onClick={() => submitQuestion(opt.suggested_question)}
+                                    disabled={sending}
+                                    className="rounded-lg border border-[#BFD0F2] bg-[#F5F8FE] px-2.5 py-1.5 text-left text-[11px] font-medium text-[#214284] hover:border-[#4370C5] hover:bg-[#EAF0FC] transition-colors disabled:opacity-60"
+                                  >
+                                    {opt.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {!isNoEvidence && !isClarification && citations.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 pt-0.5">
+                              {citations.slice(0, 3).map((c) => (
+                                <span
+                                  key={`${msg.id}-prov-${c.citation_label}`}
+                                  className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-0.5 text-[10.5px] text-gray-600"
+                                >
+                                  <strong className="text-[#3056A3]">{c.document_code}</strong>
+                                  <span>v{c.version}</span>
+                                  <span>·</span>
+                                  <span>
+                                    {c.iso17025_clause
+                                      ? `Clause ${c.iso17025_clause}`
+                                      : c.section_number
+                                      ? `Sec ${c.section_number}`
+                                      : "General"}
+                                  </span>
+                                </span>
+                              ))}
+                            </div>
+                          )}
 
                           {citations.length > 0 && (
                             <div className="border-t border-[#E5E7EB] pt-2.5 space-y-2">
