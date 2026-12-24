@@ -121,6 +121,22 @@ function FormattedAnswer({ content, messageId, citations, onCitationClick }) {
   );
 }
 
+function AccessBadge({ level }) {
+  if (!level || level === "standard") return null;
+  const isConf = level === "confidential";
+  return (
+    <span
+      className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+        isConf
+          ? "bg-[#FEF0F1] border border-[#F5B7BC] text-[#B91C1C]"
+          : "bg-[#FEFCE6] border border-[#F5E0A0] text-[#8C6500]"
+      }`}
+    >
+      {level}
+    </span>
+  );
+}
+
 function CitationCard({ citation, expanded, onToggle, onOpenDocument, domId }) {
   const sectionLabel = citation.section_number
     ? `Sec ${citation.section_number}${citation.section_title ? ` · ${citation.section_title}` : ""}`
@@ -160,6 +176,7 @@ function CitationCard({ citation, expanded, onToggle, onOpenDocument, domId }) {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
+          <AccessBadge level={citation.access_level} />
           {typeof citation.relevance_percentage === "number" && (
             <span className="rounded-full bg-[#EFF4E2] px-2 py-0.5 text-[10px] font-semibold text-[#4F6B1F]">
               {Math.round(citation.relevance_percentage)}%
@@ -793,9 +810,25 @@ export default function SopAssistantDrawer({ open, onClose }) {
 
               <div className="rounded-lg border border-[#DCE6FA] bg-[#F5F8FE] px-3 py-2 text-[11px] text-[#3056A3] space-y-1.5">
                 <p>
-                  Only <strong>effective</strong> (approved) SOP versions are indexed in the
-                  vector store. Draft, superseded, and withdrawn versions are excluded.
+                  Only <strong>effective</strong> (approved) SOPs you are authorized to access
+                  are retrieved. Obsolete and restricted documents are excluded unless permitted.
                 </p>
+                {indexStatus?.access_summary && (
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                    <span className="font-medium text-gray-600">Your scope:</span>
+                    <span className="rounded bg-white px-1.5 py-0.5 border border-[#DCE6FA]">Standard</span>
+                    {indexStatus.access_summary.can_view_restricted && (
+                      <span className="rounded bg-[#FEFCE6] px-1.5 py-0.5 border border-[#F5E0A0] text-[#8C6500]">
+                        Restricted
+                      </span>
+                    )}
+                    {indexStatus.access_summary.can_view_confidential && (
+                      <span className="rounded bg-[#FEF0F1] px-1.5 py-0.5 border border-[#F5B7BC] text-[#B91C1C]">
+                        Confidential
+                      </span>
+                    )}
+                  </div>
+                )}
                 {indexStatus && (
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE6FA] pt-1.5 text-[10.5px]">
                     <span>
@@ -847,6 +880,7 @@ export default function SopAssistantDrawer({ open, onClose }) {
                           {doc.document_code} · v{doc.version}
                         </span>
                         <div className="flex items-center gap-1">
+                          <AccessBadge level={doc.access_level} />
                           {doc.iso17025_clause && (
                             <span className="rounded bg-[#EAF0FC] px-1.5 py-0.5 text-[10px] font-medium text-[#3056A3]">
                               Clause {doc.iso17025_clause}
@@ -894,9 +928,12 @@ export default function SopAssistantDrawer({ open, onClose }) {
                       <span className="rounded bg-[#4370C5] px-2 py-0.5 text-[10px] font-bold text-white">
                         {activeDocument.document_code} v{activeDocument.version}
                       </span>
-                      <span className="rounded-full bg-[#EFF4E2] px-2 py-0.5 text-[10px] font-semibold text-[#4F6B1F] uppercase">
-                        {activeDocument.status}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <AccessBadge level={activeDocument.access_level} />
+                        <span className="rounded-full bg-[#EFF4E2] px-2 py-0.5 text-[10px] font-semibold text-[#4F6B1F] uppercase">
+                          {activeDocument.status}
+                        </span>
+                      </div>
                     </div>
                     <h3 className="text-sm font-bold text-gray-900">{activeDocument.title}</h3>
                     <div className="grid grid-cols-2 gap-1 text-[11px] text-gray-600 pt-1">
