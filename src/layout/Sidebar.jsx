@@ -44,8 +44,15 @@ const menuModuleMap = {
   "/report-builder": "app_dynamicformentry",
   "/inspections": "incoming_material_sample_inspection",
   "/instrument-integration": null,
+<<<<<<< HEAD
   "/capa-assistant": null,
   "/ai/certificates/upload": null,
+=======
+
+  "/capa-assistant": null,
+  "/ai/certificates/upload": null,
+
+>>>>>>> 53452b0ffaaa4a5f12b2d82d97fbc7a9705b8340
   "/help-center": null,
   "/account-settings": null,
   
