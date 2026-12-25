@@ -1,4 +1,4 @@
-
+import IngestionLogsPage from "./pages/IngestionLogsPage";
 import { useEffect, useState } from "react";
 
 
