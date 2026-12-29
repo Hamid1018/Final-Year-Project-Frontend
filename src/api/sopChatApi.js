@@ -23,7 +23,7 @@ function extractApiError(response, fallbackMessage) {
   return fallbackMessage;
 }
 
-export async function askSopQuestion({ question, sessionId = null, topK = 4 }) {
+export async function askSopQuestion({ question, sessionId = null, topK = 5 }) {
   const payload = { question, top_k: topK };
   if (sessionId) payload.session_id = sessionId;
 
