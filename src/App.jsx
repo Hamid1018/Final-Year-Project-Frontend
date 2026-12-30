@@ -56,7 +56,7 @@ import { toast } from "react-toastify";
 import ReportBuilder from "./pages/developer/ReportBuilder";
 
 import CertificateUploadPage from "./pages/CertificateUploadPage";
-
+import FileIngestionPage from "./pages/FileIngestionPage";
 
 
 
@@ -165,6 +165,7 @@ function App() {
         <Route path="/inspections/:id/edit" element={<EntityModalPage ModalComponent={InspectionModal} resource="inspections" backPath="/inspections" />} />
         <Route path="/help-center" element={<HelpCenter />} />
         <Route path="/account-settings" element={<AccountSettings />} />
+        <Route path="/file-ingestion" element={<FileIngestionPage />} />
       </Route>
     </Routes>
   );

@@ -16,6 +16,7 @@ import { IoDocument } from "react-icons/io5";
 import { HiMiniClipboardDocumentList } from "react-icons/hi2";
 import { CiCircleQuestion, CiSettings } from "react-icons/ci";
 import { TbTestPipe2, TbClipboardCheck } from "react-icons/tb";
+import { MdLinearScale } from "react-icons/md";
 
 export default function AdminLayout() {
   const [showsidebar, setshowsidebar] = useState(false);
@@ -186,12 +187,14 @@ export default function AdminLayout() {
           path: "/dashboard",
           activePath: [],
         },
+       
         {
           label: "Inspections",
           icon: <TbClipboardCheck />,
           path: "/inspections",
           activePath: [],
         },
+        
         {
           label: "Instrument Integration",
           icon: <TbClipboardCheck />,
@@ -264,6 +267,12 @@ export default function AdminLayout() {
           activePath: [],
         },
         
+         {
+         label: "File Ingestion",
+         path: "/file-ingestion",
+        icon: <MdLinearScale />, // ya jo icon baqi items ke liye use ho raha hai
+        },
+
         {
           label: "Lab Operations",
           icon: <FaBoxes />,
