@@ -88,11 +88,7 @@ function App() {
         <Route path="/report-builder" element={<ReportBuilder />} />
         <Route path="/report-builder/view" element={<ReportBuilder />} />
         <Route path="/manage-users" element={<ManageUsers />} />
-        <Route path="/customers" element={<Customers />} />
-
-        <Route path="/setup/:tab" element={<Setup />} />
-
-
+        <Route path="/customers" element={<Customers />} />A
         <Route path="/ai/certificates/upload" element={<CertificateUploadPage />} />
         <Route path="/setup/:tab" element={<Setup />} />
 
