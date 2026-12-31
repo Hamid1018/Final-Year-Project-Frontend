@@ -3,6 +3,7 @@ import { Outlet, useNavigate } from "react-router-dom";
 import { MdDashboard, MdKeyboardArrowLeft } from "react-icons/md";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
+import SopAssistantDrawer from "../components/SopAssistantDrawer";
 import { GrTest } from "react-icons/gr";
 import { TbCloudComputing, TbSearch } from "react-icons/tb";
 import { RiSettings4Fill } from "react-icons/ri";
@@ -15,12 +16,14 @@ import { IoDocument } from "react-icons/io5";
 import { HiMiniClipboardDocumentList } from "react-icons/hi2";
 import { CiCircleQuestion, CiSettings } from "react-icons/ci";
 import { TbTestPipe2, TbClipboardCheck } from "react-icons/tb";
+import { MdLinearScale } from "react-icons/md";
 
 export default function AdminLayout() {
   const [showsidebar, setshowsidebar] = useState(false);
   const navigate = useNavigate();
   const { isLoggedIn } = useSelector((state) => state.auth);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isSopChatOpen, setIsSopChatOpen] = useState(false);
 
   useEffect(() => {
     if (!isLoggedIn) {
@@ -184,18 +187,21 @@ export default function AdminLayout() {
           path: "/dashboard",
           activePath: [],
         },
+       
         {
           label: "Inspections",
           icon: <TbClipboardCheck />,
           path: "/inspections",
           activePath: [],
         },
+        
         {
           label: "Instrument Integration",
           icon: <TbClipboardCheck />,
           path: "/instrument-integration",
           activePath: [],
         },
+
         
         {
           label: "Certificate Upload",
@@ -203,6 +209,7 @@ export default function AdminLayout() {
           path: "/ai/certificates/upload",
           activePath: ["/ai/certificates"],
         },
+
         {
           label: "Sample Log",
           icon: <IoDocument />,
@@ -260,6 +267,12 @@ export default function AdminLayout() {
           activePath: [],
         },
         
+         {
+         label: "File Ingestion",
+         path: "/file-ingestion",
+        icon: <MdLinearScale />, // ya jo icon baqi items ke liye use ho raha hai
+        },
+
         {
           label: "Lab Operations",
           icon: <FaBoxes />,
@@ -344,11 +357,19 @@ export default function AdminLayout() {
         <Sidebar lists={lists} isCollapsed={isCollapsed} bottomLists={bottomLists} />
       </div>
       <div className={`w-full pt-3 pr-3 ${isCollapsed ? "md:w-[calc(100%-94px)]" : "md:w-[calc(100%-274px)]"}`}>
-        <Navbar onBarClick={setshowsidebar} />
+        <Navbar
+          onBarClick={setshowsidebar}
+          isSopChatOpen={isSopChatOpen}
+          onToggleSopChat={() => setIsSopChatOpen((prev) => !prev)}
+        />
         <div className="w-full h-[calc(100vh-116px)] overflow-y-auto overflow-x-hidden p-3 mt-3 bg_secondary rounded-2xl">
           <Outlet />
         </div>
       </div>
+      <SopAssistantDrawer
+        open={isSopChatOpen}
+        onClose={() => setIsSopChatOpen(false)}
+      />
     </div>
   );
 }

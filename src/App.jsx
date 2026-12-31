@@ -1,4 +1,8 @@
-import { useEffect} from "react";
+import IngestionLogsPage from "./pages/IngestionLogsPage";
+import { useEffect, useState } from "react";
+
+
+
 import "./App.css";
 import { Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
@@ -50,7 +54,9 @@ import UserRolesModal from "./components/modals/UserRolesModal";
 import EntityModalPage from "./pages/developer/forms/EntityModalPage";
 import { toast } from "react-toastify";
 import ReportBuilder from "./pages/developer/ReportBuilder";
+
 import CertificateUploadPage from "./pages/CertificateUploadPage";
+import FileIngestionPage from "./pages/FileIngestionPage";
 
 
 
@@ -82,10 +88,10 @@ function App() {
         <Route path="/report-builder" element={<ReportBuilder />} />
         <Route path="/report-builder/view" element={<ReportBuilder />} />
         <Route path="/manage-users" element={<ManageUsers />} />
-        <Route path="/customers" element={<Customers />} />
-
+        <Route path="/customers" element={<Customers />} />A
         <Route path="/ai/certificates/upload" element={<CertificateUploadPage />} />
         <Route path="/setup/:tab" element={<Setup />} />
+
 
         {/* Setup section pages: reuse modal components rendered as full pages */}
         <Route path="/setup/analysis/new" element={<SetupModalPage ModalComponent={AnalysisModal} resource="analyses" tabIndex={0} />} />
@@ -155,6 +161,7 @@ function App() {
         <Route path="/inspections/:id/edit" element={<EntityModalPage ModalComponent={InspectionModal} resource="inspections" backPath="/inspections" />} />
         <Route path="/help-center" element={<HelpCenter />} />
         <Route path="/account-settings" element={<AccountSettings />} />
+        <Route path="/file-ingestion" element={<FileIngestionPage />} />
       </Route>
     </Routes>
   );

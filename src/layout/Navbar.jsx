@@ -1,6 +1,6 @@
 import React from "react";
 import { CiSearch } from "react-icons/ci";
-import { LuBell, LuLogOut } from "react-icons/lu";
+import { LuBell, LuBot, LuLogOut } from "react-icons/lu";
 import { HiBars3 } from "react-icons/hi2";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -10,7 +10,7 @@ import { BiArrowBack } from "react-icons/bi";
 import MyTranslator from "../components/MyTranslator";
 
 
-export default function Navbar({ onBarClick }) {
+export default function Navbar({ onBarClick, isSopChatOpen = false, onToggleSopChat }) {
   const navigate = useNavigate();
   const {user} = useSelector(state => state.auth)
   const {pathname} = useLocation();
@@ -33,7 +33,21 @@ export default function Navbar({ onBarClick }) {
               </h5>
         <div className="flex items-center gap-3">
           {/* <MyTranslator /> */}
-          <button className="text-xl text_primary rounded-full p-2 border">
+          <button
+            type="button"
+            onClick={onToggleSopChat}
+            aria-label="Open SOP AI Assistant"
+            aria-expanded={isSopChatOpen}
+            title="SOP AI Assistant"
+            className={`text-xl rounded-full p-2 border transition-colors ${
+              isSopChatOpen
+                ? "bg-[#4370C5] text-white border-[#4370C5]"
+                : "text_primary hover:bg-[#EAF0FC]"
+            }`}
+          >
+            <LuBot />
+          </button>
+          <button className="text-xl text_primary rounded-full p-2 border" aria-label="Notifications" title="Notifications">
             <LuBell />
           </button>
           <div className="flex gap-2">

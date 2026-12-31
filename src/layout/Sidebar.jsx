@@ -44,15 +44,14 @@ const menuModuleMap = {
   "/report-builder": "app_dynamicformentry",
   "/inspections": "incoming_material_sample_inspection",
   "/instrument-integration": null,
+  "/ai/certificates/upload": null,
 
   "/capa-assistant": null,
-  "/ai/certificates/upload": null,
 
   "/help-center": null,
   "/account-settings": null,
-  
+  "/file-ingestion": null,
 };
-
 // Setup sub-modules to check for permission
 const setupModules = [
   "app_analysis",
